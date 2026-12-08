@@ -159,6 +159,20 @@ def refresh_placeholder_season_image(season_item, season_metadata, tv_item):
     logger.info("%s - Replaced placeholder poster with %s", season_item, new_image)
 
 
+def _latest_future_episode_by_season(season_items, events_bulk):
+    """Map season number to the highest episode number with a future event."""
+    now = timezone.now()
+    latest = {}
+    for event in events_bulk:
+        if event.item in season_items and event.datetime >= now:
+            season_number = event.item.season_number
+            latest[season_number] = max(
+                latest.get(season_number, 0),
+                event.content_number or 0,
+            )
+    return latest
+
+
 def reopen_completed_tv_with_new_seasons(tv_item, season_items, events_bulk):
     """Reopen completed TV entries and create planning seasons when needed."""
     eligible_season_items = [
@@ -178,14 +192,10 @@ def reopen_completed_tv_with_new_seasons(tv_item, season_items, events_bulk):
 
     # Only future season events should reopen a completed show; processed
     # past-only seasons can exist when local season tracking was incomplete.
-    latest_future_episode = {}
-    for event in events_bulk:
-        if event.item in eligible_season_items and event.datetime >= timezone.now():
-            season_number = event.item.season_number
-            latest_future_episode[season_number] = max(
-                latest_future_episode.get(season_number, 0),
-                event.content_number or 0,
-            )
+    latest_future_episode = _latest_future_episode_by_season(
+        eligible_season_items,
+        events_bulk,
+    )
     if not latest_future_episode:
         logger.info(
             "%s - Processed seasons have no future events; "

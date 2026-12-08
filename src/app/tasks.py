@@ -40,11 +40,9 @@ def refresh_sequel_suggestions_for_user(user_id):
         return
 
     kept_pks = set()
-    completed = (
-        Anime.objects
-        .filter(user=user, status=Status.COMPLETED.value)
-        .select_related("item")
-    )
+    completed = Anime.objects.filter(
+        user=user, status=Status.COMPLETED.value
+    ).select_related("item")
 
     for anime in completed:
         try:

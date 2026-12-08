@@ -791,7 +791,8 @@ def tv_mark_progress(request):  # noqa: C901, PLR0912
     )
 
     all_seasons = [
-        s for s in tv_metadata.get("related", {}).get("seasons", [])
+        s
+        for s in tv_metadata.get("related", {}).get("seasons", [])
         if s.get("season_number", 0) > 0
     ]
 
@@ -870,8 +871,9 @@ def tv_mark_progress(request):  # noqa: C901, PLR0912
     )
 
     existing_ep_numbers = set(
-        Episode.objects.filter(related_season=target_season_row)
-        .values_list("item__episode_number", flat=True),
+        Episode.objects.filter(related_season=target_season_row).values_list(
+            "item__episode_number", flat=True
+        ),
     )
 
     watch_time = timezone.now().replace(second=0, microsecond=0)

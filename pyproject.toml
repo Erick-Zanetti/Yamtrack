@@ -51,7 +51,7 @@ lint = [
   "django-upgrade~=1.33.0",
   "djlint~=1.54.5",
   "pre-commit~=4.7.0",
-  "ruff~=0.17.6",
+  "ruff~=0.16.10",  # same minor as upstream: newer ruff flags upstream code
 ]
 test = [
   "coverage~=7.18.0",

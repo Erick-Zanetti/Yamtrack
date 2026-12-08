@@ -10,11 +10,13 @@ from app.models import Anime, SequelSuggestion, Status
 
 logger = logging.getLogger(__name__)
 
-_HIDE_TARGET_STATUSES = frozenset({
-    Status.IN_PROGRESS.value,
-    Status.COMPLETED.value,
-    Status.DROPPED.value,
-})
+_HIDE_TARGET_STATUSES = frozenset(
+    {
+        Status.IN_PROGRESS.value,
+        Status.COMPLETED.value,
+        Status.DROPPED.value,
+    }
+)
 
 
 @receiver(post_save, sender=Anime)

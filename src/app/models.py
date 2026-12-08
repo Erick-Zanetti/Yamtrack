@@ -469,7 +469,9 @@ class MediaManager(models.Manager):
         """Get a home media list for a specific status grouped by media type."""
         list_by_type = {}
         media_types = self._get_media_types_to_process(
-            user, specific_media_type, status=status,
+            user,
+            specific_media_type,
+            status=status,
         )
 
         for media_type in media_types:
