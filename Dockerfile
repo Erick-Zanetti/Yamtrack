@@ -3,7 +3,10 @@
 ARG PYTHON_VERSION=3.15
 ARG ALPINE_VERSION=3.23
 ARG NODE_VERSION=26
-ARG TAILWIND_VERSION=4.3.5
+# Same Tailwind release upstream used for its committed main.css (see the
+# header of src/static/css/main.css). Newer 4.x changes the default font stack,
+# so bump this only together with upstream.
+ARG TAILWIND_VERSION=4.1.4
 
 # --- CSS stage: compile Tailwind from the templates actually shipped ---
 # Upstream commits a pre-built main.css; building it here keeps the stylesheet
