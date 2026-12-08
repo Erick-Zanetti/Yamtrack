@@ -3,7 +3,7 @@ from unittest.mock import Mock, patch
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
-from django_celery_beat.models import CrontabSchedule, PeriodicTask
+from django_celery_beat.models import PeriodicTask
 
 from app.models import (
     TV,
@@ -117,7 +117,9 @@ class HelpersTest(TestCase):
             "TestSource",
         )
 
-        schedule = PeriodicTask.objects.first()
+        # Migrations seed unrelated periodic tasks (e.g. the sequel refresh),
+        # so look up the import task instead of assuming an empty table.
+        schedule = PeriodicTask.objects.filter(task="Import from TestSource").first()
         self.assertIsNotNone(schedule)
         self.assertEqual(
             schedule.name,
@@ -153,7 +155,9 @@ class HelpersTest(TestCase):
         )
 
         mock_messages.assert_called_with(request, "Invalid import time.")
-        self.assertEqual(PeriodicTask.objects.count(), 0)
+        self.assertFalse(
+            PeriodicTask.objects.filter(task="Import from TestSource").exists(),
+        )
 
     def test_create_import_schedule_every_2_days(self):
         """Test creating import schedule for every 2 days."""
@@ -169,5 +173,5 @@ class HelpersTest(TestCase):
             "TestSource",
         )
 
-        schedule = CrontabSchedule.objects.first()
+        schedule = PeriodicTask.objects.get(task="Import from TestSource").crontab
         self.assertEqual(schedule.day_of_week, "*/2")
