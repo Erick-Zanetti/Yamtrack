@@ -27,3 +27,9 @@ STEAM_API_KEY = "test_steam_api_key"
 # Django 5.2's parallel test runner can't clone SQLite test databases for.
 if sys.version_info >= (3, 14) and "fork" in multiprocessing.get_all_start_methods():
     multiprocessing.set_start_method("fork", force=True)
+
+# The fork's PasswordFieldStealthMiddleware rewrites the login password placeholder
+# ("Enter your password" -> "Senha"); upstream's Playwright tests fill the field by
+# that placeholder, so keep responses untouched under test.
+_PW_STEALTH = "app.middleware_pwstealth.PasswordFieldStealthMiddleware"
+MIDDLEWARE = [m for m in MIDDLEWARE if m != _PW_STEALTH]  # noqa: F405
