@@ -1,3 +1,6 @@
+import multiprocessing
+import sys
+
 from fakeredis import FakeRedisConnection
 
 from .settings import *  # noqa: F403
@@ -19,3 +22,8 @@ TESTING = True
 
 # Steam API key for testing
 STEAM_API_KEY = "test_steam_api_key"
+
+# Python 3.14+ defaults to the "forkserver" start method on Linux, which
+# Django 5.2's parallel test runner can't clone SQLite test databases for.
+if sys.version_info >= (3, 14) and "fork" in multiprocessing.get_all_start_methods():
+    multiprocessing.set_start_method("fork", force=True)
