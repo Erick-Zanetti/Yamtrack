@@ -8,7 +8,7 @@ register_converter(converters.SourceChecker, "source")
 
 urlpatterns = [
     path("", views.home, name="home"),
-    path("medialist/<media_type:media_type>", views.media_list, name="medialist"),
+    path("<str:username>/<media_type:media_type>", views.media_list, name="medialist"),
     path("search", views.media_search, name="search"),
     path(
         "details/<source:source>/<media_type:media_type>/<str:media_id>/<str:title>",
@@ -87,6 +87,7 @@ urlpatterns = [
         name="search_parent_season",
     ),
     path("statistics", views.statistics, name="statistics"),
+    path("journal", views.journal, name="journal"),
     path("serviceworker.js", views.service_worker, name="service_worker"),
     path("tags", views.tags, name="tags"),
     path("tags/<int:tag_id>/edit", views.tag_edit, name="tag_edit"),

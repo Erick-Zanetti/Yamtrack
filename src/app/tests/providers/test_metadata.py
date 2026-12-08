@@ -204,6 +204,95 @@ class Metadata(TestCase):
         self.assertEqual(result, {"10", "20", "30"})
         self.assertEqual(mock_api_request.call_count, 2)
 
+    def test_tmdb_season_image_falls_back_to_tv_poster(self):
+        """Test seasons without a poster reuse the show poster."""
+        tv_data = {
+            "title": "Breaking Bad",
+            "tvdb_id": 81189,
+            "external_links": [],
+            "genres": ["Drama"],
+            "synopsis": "A high school chemistry teacher.",
+            "image": "https://image.tmdb.org/t/p/w500/tv.jpg",
+        }
+
+        without_poster = tmdb.enrich_season_with_tv_data(
+            {"image": settings.IMG_NONE, "synopsis": "Season synopsis."},
+            tv_data,
+            "1396",
+            1,
+        )
+        self.assertEqual(without_poster["image"], tv_data["image"])
+
+        with_poster = tmdb.enrich_season_with_tv_data(
+            {
+                "image": "https://image.tmdb.org/t/p/w500/season.jpg",
+                "synopsis": "Season synopsis.",
+            },
+            tv_data,
+            "1396",
+            2,
+        )
+        self.assertEqual(
+            with_poster["image"],
+            "https://image.tmdb.org/t/p/w500/season.jpg",
+        )
+
+    def test_tmdb_related_season_image_falls_back_to_tv_poster(self):
+        """Test related seasons without a poster reuse the show poster."""
+        parent_response = {
+            "id": 1396,
+            "name": "Breaking Bad",
+            "poster_path": "/tv.jpg",
+        }
+        seasons = [
+            {
+                "season_number": 1,
+                "name": "Season 1",
+                "poster_path": "/season1.jpg",
+                "air_date": "2008-01-20",
+                "episode_count": 7,
+            },
+            {
+                "season_number": 2,
+                "name": "Season 2",
+                "poster_path": None,
+                "air_date": "2009-03-08",
+                "episode_count": 13,
+            },
+        ]
+
+        related = tmdb.get_related(
+            seasons,
+            MediaTypes.SEASON.value,
+            parent_response,
+        )
+
+        self.assertEqual(related[0]["image"], tmdb.get_image_url("/season1.jpg"))
+        self.assertEqual(related[1]["image"], tmdb.get_image_url("/tv.jpg"))
+
+    def test_manual_season_image_falls_back_to_tv_poster(self):
+        """Test manual seasons without an image reuse the show image."""
+        Item.objects.create(
+            media_id="9",
+            source=Sources.MANUAL.value,
+            media_type=MediaTypes.TV.value,
+            title="Imageless Seasons",
+            image="http://example.com/imageless.jpg",
+        )
+
+        Item.objects.create(
+            media_id="9",
+            source=Sources.MANUAL.value,
+            media_type=MediaTypes.SEASON.value,
+            title="Imageless Seasons",
+            image=settings.IMG_NONE,
+            season_number=1,
+        )
+
+        response = manual.season("9", 1)
+
+        self.assertEqual(response["image"], "http://example.com/imageless.jpg")
+
     def test_tmdb_process_episodes(self):
         """Test the process_episodes function for TMDB episodes."""
         Item.objects.create(
@@ -244,7 +333,7 @@ class Metadata(TestCase):
                     "still_path": "/path/to/still1.jpg",
                     "name": "Pilot",
                     "overview": "overview of the episode",
-                    "runtime": 23,
+                    "runtime": 90,
                 },
                 {
                     "episode_number": 2,
@@ -292,11 +381,15 @@ class Metadata(TestCase):
         self.assertEqual(result[0]["episode_number"], 1)
         self.assertEqual(result[0]["title"], "Pilot")
         self.assertEqual(result[0]["air_date"], "2008-01-20")
+        self.assertEqual(result[0]["runtime"], "1h 30m")
+        self.assertEqual(result[0]["runtime_minutes"], 90)
         self.assertTrue(result[0]["history"], [episode_1])
 
         self.assertEqual(result[1]["episode_number"], 2)
         self.assertEqual(result[1]["title"], "Cat's in the Bag...")
         self.assertEqual(result[1]["air_date"], "2008-01-27")
+        self.assertEqual(result[1]["runtime"], "23m")
+        self.assertEqual(result[1]["runtime_minutes"], 23)
         self.assertTrue(result[1]["history"], [episode_2])
 
         self.assertEqual(result[2]["episode_number"], 3)
@@ -395,6 +488,12 @@ class Metadata(TestCase):
             response["details"]["themes"],
             ["Action", "Fantasy", "Open world"],
         )
+        self.assertIsNotNone(response["time_to_beat"])
+        self.assertIn("normally", response["time_to_beat"])
+        self.assertEqual(
+            list(response["time_to_beat"].keys()),
+            ["hastily", "normally", "completely"],
+        )
 
     def test_external_game_steam(self):
         """Test the external_game method for Steam games."""
@@ -413,6 +512,11 @@ class Metadata(TestCase):
         response = openlibrary.book("OL21733390M")
         self.assertEqual(response["title"], "Nineteen Eighty-Four")
         self.assertEqual(response["details"]["author"], ["George Orwell"])
+
+    def test_openlibrary_publish_date_with_abbreviated_month(self):
+        """Test Open Library publish dates with abbreviated month names."""
+        response = openlibrary.get_publish_date({"publish_date": "Oct 01, 2017"})
+        self.assertEqual(response, "2017-10-01")
 
     def test_comic(self):
         """Test the metadata method for comics."""

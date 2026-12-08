@@ -1,6 +1,5 @@
 import datetime
 from unittest.mock import MagicMock, patch
-from zoneinfo import ZoneInfo
 
 import requests
 from django.conf import settings
@@ -8,7 +7,7 @@ from django.core.cache import cache
 from django.test import TestCase
 
 from app.models import TV, Episode, Item, MediaTypes, Season, Status
-from events.calendar.helpers import date_parser
+from events.calendar.helpers import date_parser, unknown_release_datetime
 from events.calendar.tv import (
     get_episode_datetime,
     get_seasons_to_process,
@@ -404,8 +403,8 @@ class CalendarTVTests(CalendarFixturesMixin, TestCase):
 
         self.assertEqual(result, date_parser("2025-01-31"))
 
-    def test_get_episode_datetime_returns_placeholder_for_invalid_date(self):
-        """Invalid or missing episode dates should produce a placeholder datetime."""
+    def test_get_episode_datetime_returns_none_for_invalid_date(self):
+        """Invalid or missing episode dates should resolve to None (unknown)."""
         result = get_episode_datetime(
             {"air_date": "not-a-date"},
             season_number=1,
@@ -413,7 +412,7 @@ class CalendarTVTests(CalendarFixturesMixin, TestCase):
             tvmaze_map={},
         )
 
-        self.assertEqual(result, datetime.datetime.min.replace(tzinfo=ZoneInfo("UTC")))
+        self.assertIsNone(result)
 
     @patch("events.calendar.tv.services.api_request")
     def test_get_tvmaze_response_returns_empty_on_not_found(self, mock_api_request):
@@ -458,6 +457,48 @@ class CalendarTVTests(CalendarFixturesMixin, TestCase):
         )
 
         self.assertEqual(events_bulk, [])
+
+    def test_process_season_episodes_marks_trailing_undated_as_unreleased(self):
+        """Undated episodes with no later aired episode get the sentinel (#884)."""
+        events_bulk = []
+        process_season_episodes(
+            self.season_item,
+            {
+                "season_number": 1,
+                "episodes": [
+                    {"episode_number": 1, "air_date": "2008-01-20"},
+                    {"episode_number": 2, "air_date": "2099-01-20"},
+                    {"episode_number": 3, "air_date": ""},
+                ],
+            },
+            events_bulk,
+        )
+
+        by_number = {event.content_number: event for event in events_bulk}
+        self.assertEqual(by_number[1].datetime, date_parser("2008-01-20"))
+        self.assertEqual(by_number[2].datetime, date_parser("2099-01-20"))
+        self.assertTrue(by_number[3].is_max_datetime)
+
+    def test_process_season_episodes_assumes_undated_aired_when_later_episode_aired(
+        self,
+    ):
+        """An undated episode followed by an aired one is assumed aired (#884)."""
+        events_bulk = []
+        process_season_episodes(
+            self.season_item,
+            {
+                "season_number": 1,
+                "episodes": [
+                    {"episode_number": 1, "air_date": ""},
+                    {"episode_number": 2, "air_date": "2008-01-20"},
+                ],
+            },
+            events_bulk,
+        )
+
+        by_number = {event.content_number: event for event in events_bulk}
+        self.assertFalse(by_number[1].is_max_datetime)
+        self.assertEqual(by_number[1].datetime, date_parser("2008-01-20"))
 
     @patch("events.calendar.tv.services.api_request")
     def test_get_tvmaze_response_returns_empty_when_lookup_has_no_id(
@@ -522,7 +563,7 @@ class CalendarTVTests(CalendarFixturesMixin, TestCase):
             [
                 date_parser("2026-08-03"),
                 date_parser("2026-08-03"),
-                datetime.datetime.min.replace(tzinfo=ZoneInfo("UTC")),
+                unknown_release_datetime(),
             ],
         )
 
@@ -585,11 +626,37 @@ class CalendarTVTests(CalendarFixturesMixin, TestCase):
         self.assertEqual(self.season_item.image, "http://example.com/real-poster.jpg")
 
     @patch("events.calendar.tv.tmdb.tv_with_seasons")
+    def test_process_tv_seasons_replaces_show_poster_fallback(
+        self,
+        mock_tv_with_seasons,
+    ):
+        """A season showing the show's poster as fallback gets its real poster."""
+        self.season_item.image = self.tv_item.image
+        self.season_item.save()
+        mock_tv_with_seasons.return_value = {
+            "season/1": {
+                "image": "http://example.com/season-1-poster.jpg",
+                "season_number": 1,
+                "episodes": [],
+            },
+        }
+
+        process_tv_seasons(self.tv_item, [1], [])
+
+        self.season_item.refresh_from_db()
+        self.assertEqual(
+            self.season_item.image,
+            "http://example.com/season-1-poster.jpg",
+        )
+
+    @patch("events.calendar.tv.tmdb.tv_with_seasons")
     def test_process_tv_seasons_keeps_existing_season_image(
         self,
         mock_tv_with_seasons,
     ):
         """A season that already has a real poster is left untouched."""
+        self.season_item.image = "http://example.com/breakingbad-s1.jpg"
+        self.season_item.save()
         mock_tv_with_seasons.return_value = {
             "season/1": {
                 "image": "http://example.com/other-poster.jpg",
@@ -601,4 +668,7 @@ class CalendarTVTests(CalendarFixturesMixin, TestCase):
         process_tv_seasons(self.tv_item, [1], [])
 
         self.season_item.refresh_from_db()
-        self.assertEqual(self.season_item.image, "http://example.com/breakingbad.jpg")
+        self.assertEqual(
+            self.season_item.image,
+            "http://example.com/breakingbad-s1.jpg",
+        )

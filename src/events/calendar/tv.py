@@ -1,6 +1,5 @@
 import logging
 from datetime import datetime, timedelta
-from zoneinfo import ZoneInfo
 
 import requests
 from django.conf import settings
@@ -14,7 +13,7 @@ from app.models import TV, Item, MediaTypes, Season, Status
 from app.providers import services, tmdb
 from events.models import Event
 
-from .helpers import date_parser
+from .helpers import date_parser, resolve_episode_datetimes
 
 logger = logging.getLogger(__name__)
 
@@ -130,7 +129,7 @@ def process_tv_seasons(tv_item, seasons_to_process, events_bulk):
             },
         )
         if not created:
-            refresh_placeholder_season_image(season_item, season_metadata)
+            refresh_placeholder_season_image(season_item, season_metadata, tv_item)
 
         processed_season_items.append(season_item)
         process_season_episodes(season_item, season_metadata, events_bulk)
@@ -138,17 +137,20 @@ def process_tv_seasons(tv_item, seasons_to_process, events_bulk):
     return processed_season_items
 
 
-def refresh_placeholder_season_image(season_item, season_metadata):
+def refresh_placeholder_season_image(season_item, season_metadata, tv_item):
     """Replace a placeholder season poster once TMDB has a real one.
 
     Season items are often created before TMDB has a poster for an upcoming
-    season, and the stored image was never revisited afterwards.
+    season, and the stored image was never revisited afterwards. A placeholder
+    is either IMG_NONE or the show's poster, which is used as the fallback for
+    seasons without their own image.
     """
     new_image = season_metadata.get("image")
+    placeholders = {settings.IMG_NONE, tv_item.image}
     if (
-        season_item.image != settings.IMG_NONE
+        season_item.image not in placeholders
         or not new_image
-        or new_image == settings.IMG_NONE
+        or new_image in placeholders
     ):
         return
 
@@ -333,17 +335,22 @@ def process_season_episodes(item, metadata, events_bulk):
 
     tvmaze_map = validate_tvmaze_season_map(item, metadata, tvmaze_map)
 
-    for episode in metadata["episodes"]:
-        episode_number = episode["episode_number"]
-        season_number = metadata["season_number"]
-
-        episode_datetime = get_episode_datetime(
+    season_number = metadata["season_number"]
+    episode_datetimes = {
+        episode["episode_number"]: get_episode_datetime(
             episode,
             season_number,
-            episode_number,
+            episode["episode_number"],
             tvmaze_map,
         )
+        for episode in metadata["episodes"]
+    }
+    resolved_datetimes = resolve_episode_datetimes(
+        episode_datetimes,
+        timezone.now(),
+    )
 
+    for episode_number, episode_datetime in resolved_datetimes.items():
         events_bulk.append(
             Event(
                 item=item,
@@ -393,7 +400,7 @@ def validate_tvmaze_season_map(item, metadata, tvmaze_map):
 
 
 def get_episode_datetime(episode, season_number, episode_number, tvmaze_map):
-    """Determine the most accurate air datetime for an episode."""
+    """Return the known air datetime for an episode, or None when unknown."""
     tvmaze_key = f"{season_number}_{episode_number}"
     tvmaze_airstamp = tvmaze_map.get(tvmaze_key)
 
@@ -411,7 +418,7 @@ def get_episode_datetime(episode, season_number, episode_number, tvmaze_map):
                 episode["air_date"],
             )
 
-    return datetime.min.replace(tzinfo=ZoneInfo("UTC"))
+    return None
 
 
 def get_tvmaze_episode_map(tvdb_id):

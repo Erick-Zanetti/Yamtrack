@@ -36,7 +36,7 @@ class MetricsTests(TestCase):
         middleware_metrics.reset()
 
     def test_metrics_returns_prometheus_text(self):
-        self.client.get("/medialist/anime")
+        self.client.get("/someone/anime")
         resp = self.client.get("/metrics")
         self.assertEqual(resp.status_code, 200)
         self.assertTrue(
@@ -52,10 +52,10 @@ class MetricsTests(TestCase):
         self.assertEqual(resp.status_code, 200)
 
     def test_uses_route_template(self):
-        self.client.get("/medialist/anime")
+        self.client.get("/someone/anime")
         text = render_metrics()
-        self.assertIn('route="/medialist/<media_type:media_type>"', text)
-        self.assertNotIn('route="/medialist/anime"', text)
+        self.assertIn('route="/<str:username>/<media_type:media_type>"', text)
+        self.assertNotIn('route="/someone/anime"', text)
 
     @override_settings(ROOT_URLCONF="app.tests.test_middleware_metrics")
     def test_parameter_value_never_in_route(self):
@@ -90,7 +90,7 @@ class MetricsTests(TestCase):
 
     def test_exposition_format_is_valid(self):
         for _ in range(3):
-            self.client.get("/medialist/anime")
+            self.client.get("/someone/anime")
         self.client.get("/nope")
         text = render_metrics()
         self.assertIn("# HELP http_request_duration_seconds", text)
@@ -101,8 +101,9 @@ class MetricsTests(TestCase):
             ['le="0.01"', 'le="0.025"', 'le="0.05"', 'le="0.1"', 'le="0.25"',
              'le="0.5"', 'le="1"', 'le="2.5"', 'le="5"', 'le="10"'],
         )
-        route = "/medialist/<media_type:media_type>"
-        pre = f'method="GET",route="{route}",status="302"'
+        # Public media list of a user that does not exist: 404 without login
+        route = "/<str:username>/<media_type:media_type>"
+        pre = f'method="GET",route="{route}",status="404"'
         buckets = [
             int(float(ln.rsplit(" ", 1)[1]))
             for ln in series(text, "http_request_duration_seconds_bucket")
