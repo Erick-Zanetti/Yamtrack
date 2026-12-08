@@ -1,4 +1,4 @@
-"""Mark a range of TV seasons as Completed for a user.
+r"""Mark a range of TV seasons as Completed for a user.
 
 Usage:
     python manage.py complete_tv_seasons \\
@@ -6,18 +6,19 @@ Usage:
 
 Seasons can be "2-22" (inclusive range), or "2,3,5-8" (mixed).
 """
+
 from __future__ import annotations
 
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 
-from app.models import Item, MediaTypes, Season, Sources, Status, TV
+from app.models import TV, Item, MediaTypes, Season, Sources, Status
 
 
 def _parse_seasons(arg: str) -> list[int]:
     seasons: set[int] = set()
-    for part in arg.split(","):
-        part = part.strip()
+    for raw_part in arg.split(","):
+        part = raw_part.strip()
         if not part:
             continue
         if "-" in part:
@@ -29,20 +30,24 @@ def _parse_seasons(arg: str) -> list[int]:
 
 
 class Command(BaseCommand):
+    """Mark a range of a user's TMDB TV seasons as Completed."""
+
     help = "Mark a range of TV seasons as Completed."
 
     def add_arguments(self, parser):
+        """Register the --user, --tmdb-id and --seasons options."""
         parser.add_argument("--user", required=True)
         parser.add_argument("--tmdb-id", required=True)
-        parser.add_argument("--seasons", required=True,
-                            help='e.g. "2-22" or "2,3,5-8"')
+        parser.add_argument("--seasons", required=True, help='e.g. "2-22" or "2,3,5-8"')
 
     def handle(self, **opts):
-        User = get_user_model()
+        """Create or update each requested season as Completed."""
+        user_model = get_user_model()
         try:
-            user = User.objects.get(username=opts["user"])
-        except User.DoesNotExist as exc:
-            raise CommandError(f"User not found: {opts['user']}") from exc
+            user = user_model.objects.get(username=opts["user"])
+        except user_model.DoesNotExist as exc:
+            msg = f"User not found: {opts['user']}"
+            raise CommandError(msg) from exc
 
         try:
             tv = TV.objects.get(
@@ -51,9 +56,8 @@ class Command(BaseCommand):
                 item__source=Sources.TMDB.value,
             )
         except TV.DoesNotExist as exc:
-            raise CommandError(
-                f"TV not found for user={user} tmdb_id={opts['tmdb_id']}",
-            ) from exc
+            msg = f"TV not found for user={user} tmdb_id={opts['tmdb_id']}"
+            raise CommandError(msg) from exc
 
         seasons = _parse_seasons(opts["seasons"])
         self.stdout.write(f"TV: {tv.item.title}")

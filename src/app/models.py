@@ -518,7 +518,9 @@ class MediaManager(models.Manager):
         # like Paused/Todo are semantically TV-level, so include TV for those.
         if status in (Status.PAUSED.value, Status.TODO.value):
             return active
-        return [media_type for media_type in active if media_type != MediaTypes.TV.value]
+        return [
+            media_type for media_type in active if media_type != MediaTypes.TV.value
+        ]
 
     def _annotate_next_event(self, media_list):
         """Annotate next_event for media items."""

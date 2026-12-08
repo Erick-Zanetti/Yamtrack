@@ -1,4 +1,5 @@
 """Tests for sequel suggestion Celery tasks."""
+
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
@@ -47,9 +48,12 @@ def _target_item(media_id, title="Target"):
 
 
 class RefreshSequelSuggestionsForUserTests(TestCase):
+    """Tests for refresh sequel suggestions for user."""
+
     def setUp(self):
-        self.user = User.objects.create_user(username="u", password="p")
-        self.other_user = User.objects.create_user(username="o", password="p")
+        """Create the shared test fixtures."""
+        self.user = User.objects.create_user(username="u", password="p")  # noqa: S106
+        self.other_user = User.objects.create_user(username="o", password="p")  # noqa: S106
 
     def test_creates_rows_for_completed_with_chain_result(self):
         """One SequelSuggestion per completed anime that produces a chain result."""
@@ -62,7 +66,7 @@ class RefreshSequelSuggestionsForUserTests(TestCase):
         t_for_1 = _target_item(101)
         t_for_3 = _target_item(103)
 
-        def walk_side_effect(user, anime):
+        def walk_side_effect(_user, anime):
             mapping = {
                 a1.pk: (t_for_1, 0, 1, "Finished"),
                 a2.pk: None,
@@ -161,9 +165,10 @@ class RefreshSequelSuggestionsForUserTests(TestCase):
         a2 = _completed_anime(self.user, 2)
         target = _target_item(102)
 
-        def side_effect(user, anime):
+        def side_effect(_user, anime):
             if anime.pk == a1.pk:
-                raise RuntimeError("boom")
+                msg = "boom"
+                raise RuntimeError(msg)
             return (target, 0, 1, "Finished")
 
         with patch("app.tasks.walk_sequel_chain", side_effect=side_effect):
@@ -179,9 +184,12 @@ class RefreshSequelSuggestionsForUserTests(TestCase):
 
 
 class RefreshAllSequelSuggestionsTests(TestCase):
+    """Tests for refresh all sequel suggestions."""
+
     def test_fans_out_per_user(self):
-        u1 = User.objects.create_user(username="u1", password="p")
-        u2 = User.objects.create_user(username="u2", password="p")
+        """Test fans out per user."""
+        u1 = User.objects.create_user(username="u1", password="p")  # noqa: S106
+        u2 = User.objects.create_user(username="u2", password="p")  # noqa: S106
 
         with patch(
             "app.tasks.refresh_sequel_suggestions_for_user.delay",
@@ -197,6 +205,7 @@ class SequelRefreshPeriodicTaskMigrationTests(TestCase):
     """The data migration should install a daily 04:00 UTC PeriodicTask."""
 
     def test_periodic_task_row_exists(self):
+        """Test periodic task row exists."""
         qs = PeriodicTask.objects.filter(task="Refresh all sequel suggestions")
         self.assertTrue(qs.exists())
         pt = qs.first()

@@ -12,6 +12,7 @@ anime progress. Two cases:
    long-running shows where MAL has one entry but TMDB has many seasons
    (One Piece, Naruto, Dragon Ball, Fairy Tail). User must manually fill.
 """
+
 from __future__ import annotations
 
 import csv
@@ -32,36 +33,48 @@ User = get_user_model()
 
 
 class Command(BaseCommand):
+    """Trim episodes created beyond MAL progress and report under-filled seasons."""
+
     help = "Post-migration reconciliation: trim excess episodes, report gaps."
 
     def add_arguments(self, parser):
+        """Register the --user, --csv and --apply options."""
         parser.add_argument("--user", required=True)
-        parser.add_argument("--csv", required=True, help="Path to migration mapping CSV")
-        parser.add_argument("--apply", action="store_true", help="Actually trim episodes; default is dry-run")
+        parser.add_argument(
+            "--csv", required=True, help="Path to migration mapping CSV"
+        )
+        parser.add_argument(
+            "--apply",
+            action="store_true",
+            help="Actually trim episodes; default is dry-run",
+        )
 
     def handle(self, **opts):
+        """Classify every migrated season, report, and trim when --apply."""
         try:
             user = User.objects.get(username=opts["user"])
         except User.DoesNotExist as exc:
-            raise CommandError(f"User not found: {opts['user']}") from exc
+            msg = f"User not found: {opts['user']}"
+            raise CommandError(msg) from exc
 
-        rows = []
         with Path(opts["csv"]).open() as f:
-            for row in csv.DictReader(f):
-                if row.get("action") == "apply":
-                    rows.append(row)
+            rows = [row for row in csv.DictReader(f) if row.get("action") == "apply"]
 
-        # Group by destination season — several MAL entries may map to the same
-        # TMDB season (e.g. Shingeki S3 + S3 Part 2 both land on AoT S3).
-        by_slot: dict[tuple[str, int], dict] = {}
-        for row in rows:
-            key = (row["tmdb_id"], int(row["season_number"]))
-            entry = by_slot.setdefault(
-                key, {"titles": [], "sum_progress": 0, "first_row": row},
+        ok, shrinks, expands = self._classify(user, _group_by_slot(rows))
+        self._report(len(rows), ok, shrinks, expands)
+
+        if not opts["apply"]:
+            self.stdout.write(
+                self.style.WARNING(
+                    "\nDry-run only. Pass --apply to perform the trims."
+                ),
             )
-            entry["titles"].append(row["anime_title"])
-            entry["sum_progress"] += int(row["progress"])
+            return
 
+        self._apply_shrinks(shrinks)
+
+    def _classify(self, user, by_slot):
+        """Split destination seasons into ok / shrink / expand buckets."""
         shrinks = []
         expands = []
         ok = 0
@@ -88,8 +101,11 @@ class Command(BaseCommand):
                 shrinks.append((titles, season, list(eps), sum_progress))
             else:
                 expands.append((titles, season, ep_count, sum_progress))
+        return ok, shrinks, expands
 
-        self.stdout.write(f"\nTotal migrations reviewed: {len(rows)}")
+    def _report(self, total, ok, shrinks, expands):
+        """Print the summary and the per-season shrink/expand details."""
+        self.stdout.write(f"\nTotal migrations reviewed: {total}")
         self.stdout.write(f"  OK (eps == MAL progress):           {ok}")
         self.stdout.write(f"  Shrinks (TMDB merged cours):       {len(shrinks)}")
         self.stdout.write(f"  Expands (TMDB split into seasons): {len(expands)}")
@@ -102,20 +118,18 @@ class Command(BaseCommand):
                 )
 
         if expands:
-            self.stdout.write("\n--- Expands (manual review; not changed by this script) ---")
+            self.stdout.write(
+                "\n--- Expands (manual review; not changed by this script) ---"
+            )
             for titles, season, ec, sp in expands:
                 self.stdout.write(
                     f"  {titles}: {season} has {ec} eps, MAL had {sp}",
                 )
 
-        if not opts["apply"]:
-            self.stdout.write(
-                self.style.WARNING("\nDry-run only. Pass --apply to perform the trims."),
-            )
-            return
-
+    def _apply_shrinks(self, shrinks):
+        """Delete excess episodes and recompute each trimmed season's status."""
         self.stdout.write("\nApplying shrinks...")
-        for titles, season, eps, sp in shrinks:
+        for _titles, season, eps, sp in shrinks:
             to_delete = eps[sp:]
             for ep in to_delete:
                 ep.delete()
@@ -126,3 +140,21 @@ class Command(BaseCommand):
                 season.status = Status.IN_PROGRESS.value
             season.save(update_fields=["status"])
         self.stdout.write(self.style.SUCCESS(f"Trimmed {len(shrinks)} seasons."))
+
+
+def _group_by_slot(rows):
+    """Group rows by destination (tmdb_id, season_number).
+
+    Several MAL entries may map to the same TMDB season (e.g. Shingeki S3 +
+    S3 Part 2 both land on AoT S3), so their progress is summed.
+    """
+    by_slot: dict[tuple[str, int], dict] = {}
+    for row in rows:
+        key = (row["tmdb_id"], int(row["season_number"]))
+        entry = by_slot.setdefault(
+            key,
+            {"titles": [], "sum_progress": 0, "first_row": row},
+        )
+        entry["titles"].append(row["anime_title"])
+        entry["sum_progress"] += int(row["progress"])
+    return by_slot

@@ -7,28 +7,32 @@ doc (see docs/superpowers/specs/2026-04-16-anime-sequel-suggestions-design.md).
 Contract: if mal.anime raises, the exception propagates — the caller (the
 Celery task) is responsible for logging and skipping.
 """
+
 from __future__ import annotations
 
 from app import providers
 from app.models import Anime, Item, MediaTypes, Sources, Status
 
 SEQUEL_RELATION = "sequel"
-CHAIN_STOP_STATUSES = frozenset({
-    Status.IN_PROGRESS.value,
-    Status.COMPLETED.value,
-})
-VISIBLE_TRACKED_STATUSES = frozenset({
-    Status.PLANNING.value,
-    Status.PAUSED.value,
-})
+CHAIN_STOP_STATUSES = frozenset(
+    {
+        Status.IN_PROGRESS.value,
+        Status.COMPLETED.value,
+    }
+)
+VISIBLE_TRACKED_STATUSES = frozenset(
+    {
+        Status.PLANNING.value,
+        Status.PAUSED.value,
+    }
+)
 MAX_DEPTH = 10
 
 
 def _get_tracked_status(user, media_id):
     """Return the status string the user tracks this MAL anime with, or None."""
     return (
-        Anime.objects
-        .filter(
+        Anime.objects.filter(
             user=user,
             item__media_id=str(media_id),
             item__source=Sources.MAL.value,

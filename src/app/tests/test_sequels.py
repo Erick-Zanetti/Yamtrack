@@ -1,4 +1,5 @@
 """Tests for app.sequels.walk_sequel_chain."""
+
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
@@ -42,8 +43,9 @@ class WalkSequelChainTests(TestCase):
     """Pure logic tests for walk_sequel_chain."""
 
     def setUp(self):
+        """Create the shared test fixtures."""
         cache.clear()
-        self.user = User.objects.create_user(username="u1", password="p")
+        self.user = User.objects.create_user(username="u1", password="p")  # noqa: S106
         self.root_item = Item.objects.create(
             media_id="1",
             source=Sources.MAL.value,
@@ -72,7 +74,7 @@ class WalkSequelChainTests(TestCase):
         return patch("app.providers.mal.anime", side_effect=side_effect)
 
     def test_simple_one_hop_chain(self):
-        """root → S2 (untracked) with no further sequels."""
+        """Root → S2 (untracked) with no further sequels."""
         fixtures = {
             "1": _meta("1", related_anime=[_sequel(2)]),
             "2": _meta("2"),
@@ -98,7 +100,7 @@ class WalkSequelChainTests(TestCase):
         )
 
     def test_multi_hop_chain_counts_additional(self):
-        """root → S2 → S3 (both untracked): return S2 with additional=1."""
+        """Root → S2 → S3 (both untracked): return S2 with additional=1."""
         fixtures = {
             "1": _meta("1", related_anime=[_sequel(2)]),
             "2": _meta("2", related_anime=[_sequel(3)]),
@@ -252,9 +254,11 @@ class WalkSequelChainTests(TestCase):
 
     def test_error_in_mal_propagates(self):
         """If mal.anime raises, walk_sequel_chain re-raises (caller logs/skips)."""
-        with patch(
-            "app.providers.mal.anime",
-            side_effect=RuntimeError("boom"),
+        with (
+            patch(
+                "app.providers.mal.anime",
+                side_effect=RuntimeError("boom"),
+            ),
+            self.assertRaises(RuntimeError),
         ):
-            with self.assertRaises(RuntimeError):
-                walk_sequel_chain(self.user, self.root)
+            walk_sequel_chain(self.user, self.root)

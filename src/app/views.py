@@ -1,3 +1,4 @@
+import json
 import logging
 from pathlib import Path
 from urllib.parse import urlencode
@@ -646,14 +647,15 @@ def track_modal(
             seasons = [
                 {
                     "season_number": s["season_number"],
-                    "season_title": s.get("season_title") or f"Season {s['season_number']}",
+                    "season_title": (
+                        s.get("season_title") or f"Season {s['season_number']}"
+                    ),
                     "max_progress": s.get("max_progress") or 0,
                 }
                 for s in tv_metadata.get("related", {}).get("seasons", [])
                 if s.get("season_number", 0) > 0
             ]
-            import json as _json
-            seasons_json = _json.dumps(seasons)
+            seasons_json = json.dumps(seasons)
         except Exception:
             logger.exception("Failed to fetch TV seasons for quick-mark UI")
 
@@ -751,7 +753,9 @@ def mark_user_messages_shown(request):
 
 
 @require_POST
-def tv_mark_progress(request):
+# Linear create/update flow; splitting it would scatter one transaction-like
+# sequence across helpers for no readability gain.
+def tv_mark_progress(request):  # noqa: C901, PLR0912
     """Mark a TV show watched up to a specific (season, episode).
 
     Creates:
@@ -882,14 +886,16 @@ def tv_mark_progress(request):
     # Let save() normalize status now that episodes are in place.
     max_released = target_season_info.get("max_progress") or 0
     target_season_row.refresh_from_db()
-    if target_season_row.progress >= max_released and max_released > 0:
+    if target_season_row.progress >= max_released > 0:
         if target_season_row.status != Status.COMPLETED.value:
             target_season_row.status = Status.COMPLETED.value
             target_season_row.save()
-    elif target_season_row.progress > 0:
-        if target_season_row.status != Status.IN_PROGRESS.value:
-            target_season_row.status = Status.IN_PROGRESS.value
-            target_season_row.save()
+    elif (
+        target_season_row.progress > 0
+        and target_season_row.status != Status.IN_PROGRESS.value
+    ):
+        target_season_row.status = Status.IN_PROGRESS.value
+        target_season_row.save()
 
     messages.success(
         request,

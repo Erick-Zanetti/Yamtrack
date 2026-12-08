@@ -33,7 +33,10 @@ def refresh_sequel_suggestions_for_user(user_id):
     try:
         user = user_model.objects.get(pk=user_id)
     except user_model.DoesNotExist:
-        logger.warning("refresh_sequel_suggestions_for_user: user %s not found", user_id)
+        logger.warning(
+            "refresh_sequel_suggestions_for_user: user %s not found",
+            user_id,
+        )
         return
 
     kept_pks = set()

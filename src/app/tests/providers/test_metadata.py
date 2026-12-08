@@ -5,6 +5,7 @@ from unittest.mock import MagicMock, patch
 
 import requests
 from django.conf import settings
+from django.core.cache import cache
 from django.test import TestCase
 
 from app.models import Episode, Item, MediaTypes, Sources
@@ -57,8 +58,6 @@ class Metadata(TestCase):
     @patch("app.providers.services.api_request")
     def test_anime_response_exposes_relation_type(self, mock_api_request):
         """anime() exposes relation_type inside related.related_anime entries."""
-        from django.core.cache import cache
-
         cache.clear()
         mock_api_request.return_value = {
             "id": 1000,

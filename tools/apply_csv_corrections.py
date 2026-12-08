@@ -1,9 +1,14 @@
-"""Apply user-confirmed corrections to the migration CSV."""
+"""Apply user-confirmed corrections to the migration CSV."""  # noqa: INP001 - standalone one-off script, not a package
+
 import csv
 import sys
 from pathlib import Path
 
-CSV_PATH = sys.argv[1] if len(sys.argv) > 1 else "/opt/services/apps/yamtrack-src/migration_mapping.csv"
+CSV_PATH = (
+    sys.argv[1]
+    if len(sys.argv) > 1
+    else "/opt/services/apps/yamtrack-src/migration_mapping.csv"
+)
 
 # Rules: anime_media_id -> {field: value}
 # - "action=skip" means don't migrate this anime
@@ -12,45 +17,64 @@ CSV_PATH = sys.argv[1] if len(sys.argv) > 1 else "/opt/services/apps/yamtrack-sr
 
 OVERRIDES = {
     # Movies (not TV shows) — skip
-    "16782": {"action": "skip"},   # Kotonoha no Niwa (The Garden of Words)
-    "199":   {"action": "skip"},   # Sen to Chihiro (Spirited Away)
-
+    "16782": {"action": "skip"},  # Kotonoha no Niwa (The Garden of Words)
+    "199": {"action": "skip"},  # Sen to Chihiro (Spirited Away)
     # HxH 1999 original (MAL 136) was wrongly mapped to 2011 TMDB entry
-    "136":   {"tmdb_id": "45952", "tmdb_title": "Hunter x Hunter", "action": "apply"},
-
+    "136": {"tmdb_id": "45952", "tmdb_title": "Hunter x Hunter", "action": "apply"},
     # HxH specials/arcs — no clean TMDB parallel, skip
-    "137":   {"action": "skip"},   # HxH OVA
-    "138":   {"action": "skip"},   # HxH Greed Island
-    "139":   {"action": "skip"},   # HxH Greed Island Final
-
+    "137": {"action": "skip"},  # HxH OVA
+    "138": {"action": "skip"},  # HxH Greed Island
+    "139": {"action": "skip"},  # HxH Greed Island Final
     # Code Geass R2 → season 2
-    "2904":  {"season_number": "2", "action": "apply"},
-
+    "2904": {"season_number": "2", "action": "apply"},
     # Tokyo Ghoul √A → season 2
     "27899": {"season_number": "2", "action": "apply"},
-
     # Zero no Tsukaima variants
-    "11319": {"tmdb_id": "35753", "tmdb_title": "The Familiar of Zero", "season_number": "4", "action": "apply"},
-    "1840":  {"tmdb_id": "35753", "tmdb_title": "The Familiar of Zero", "season_number": "2", "action": "apply"},
-    "3712":  {"tmdb_id": "35753", "tmdb_title": "The Familiar of Zero", "season_number": "3", "action": "apply"},
-
+    "11319": {
+        "tmdb_id": "35753",
+        "tmdb_title": "The Familiar of Zero",
+        "season_number": "4",
+        "action": "apply",
+    },
+    "1840": {
+        "tmdb_id": "35753",
+        "tmdb_title": "The Familiar of Zero",
+        "season_number": "2",
+        "action": "apply",
+    },
+    "3712": {
+        "tmdb_id": "35753",
+        "tmdb_title": "The Familiar of Zero",
+        "season_number": "3",
+        "action": "apply",
+    },
     # Noragami Aragoto → season 2
     "30503": {"season_number": "2", "action": "apply"},
-
     # Spy x Family Part 2 → season 1 (MAL split cour, TMDB merges as single S1)
     "50602": {"season_number": "1", "action": "apply"},
-
     # Danna ga Nani 2 Sure-me → season 2
     "29067": {"season_number": "2", "action": "apply"},
-
     # One Piece: use classic anime ID (37854) not Netflix live-action (111110)
-    "21":    {"tmdb_id": "37854", "tmdb_title": "One Piece", "action": "apply"},
-
+    "21": {"tmdb_id": "37854", "tmdb_title": "One Piece", "action": "apply"},
     # Mob Psycho 100: all three MAL entries → TMDB 67075 (which has seasons 1-3)
-    "32182": {"tmdb_id": "67075", "tmdb_title": "Mob Psycho 100", "season_number": "1", "action": "apply"},
-    "37510": {"tmdb_id": "67075", "tmdb_title": "Mob Psycho 100", "season_number": "2", "action": "apply"},
-    "50172": {"tmdb_id": "67075", "tmdb_title": "Mob Psycho 100", "season_number": "3", "action": "apply"},
-
+    "32182": {
+        "tmdb_id": "67075",
+        "tmdb_title": "Mob Psycho 100",
+        "season_number": "1",
+        "action": "apply",
+    },
+    "37510": {
+        "tmdb_id": "67075",
+        "tmdb_title": "Mob Psycho 100",
+        "season_number": "2",
+        "action": "apply",
+    },
+    "50172": {
+        "tmdb_id": "67075",
+        "tmdb_title": "Mob Psycho 100",
+        "season_number": "3",
+        "action": "apply",
+    },
     # TMDB Season-2 gaps — shows where the S2 isn't indexed. Skip; user can
     # cadastrar as a separate TV manually later, or the command can be
     # re-run after TMDB adds the data.
@@ -63,6 +87,7 @@ OVERRIDES = {
 
 
 def apply_corrections(csv_path):
+    """Rewrite the CSV in place with OVERRIDES and resolved manual rows."""
     path = Path(csv_path)
     rows = list(csv.DictReader(path.open(encoding="utf-8")))
     for row in rows:
@@ -87,7 +112,7 @@ def apply_corrections(csv_path):
     counts = {"apply": 0, "skip": 0, "manual": 0}
     for row in rows:
         counts[row.get("action", "")] = counts.get(row.get("action", ""), 0) + 1
-    print(f"After corrections: {counts}")
+    print(f"After corrections: {counts}")  # noqa: T201 - CLI script output
 
 
 if __name__ == "__main__":

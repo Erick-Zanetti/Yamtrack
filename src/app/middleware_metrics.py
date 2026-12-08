@@ -5,6 +5,7 @@ kept per process, which is enough because gunicorn runs a single worker; a
 recycled worker (``max_requests``) restarts the counters and ``rate()`` absorbs
 the reset.
 """
+
 import logging
 import threading
 import time
@@ -27,11 +28,13 @@ _series = {}
 
 
 def reset():
+    """Drop all recorded series (used by tests)."""
     with _lock:
         _series.clear()
 
 
 def observe(method, route, status, seconds):
+    """Record one request duration in the histogram for its label set."""
     if method not in METHODS:
         method = "OTHER"
     key = (method, route, str(status))
@@ -55,6 +58,7 @@ def _escape(value):
 
 
 def render_metrics():
+    """Render all series in the Prometheus text exposition format."""
     with _lock:
         snapshot = [(k, list(v[0]), v[1], v[2]) for k, v in _series.items()]
     lines = [
@@ -80,9 +84,11 @@ class PrometheusMiddleware:
     """Serve /metrics and time every other request (first in MIDDLEWARE)."""
 
     def __init__(self, get_response):
+        """Store the next handler in the middleware chain."""
         self.get_response = get_response
 
     def __call__(self, request):
+        """Serve /metrics or time the request and record it."""
         path = request.path_info
         if path == "/metrics":
             return HttpResponse(render_metrics(), content_type=CONTENT_TYPE)

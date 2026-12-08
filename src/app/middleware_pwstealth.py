@@ -15,6 +15,7 @@ Security note: this is cosmetic and does NOT encrypt the password on the
 wire. Anyone able to sniff traffic can still read it. Prefer real HTTPS
 (Tailscale Serve, reverse proxy with Let's Encrypt) whenever possible.
 """
+
 from __future__ import annotations
 
 import re
@@ -23,7 +24,7 @@ ALIAS = "auth_token_x9k2"
 
 # <input ... type="password" ... name="password" ... >
 _PW_INPUT_RE = re.compile(
-    rb'<input\b([^>]*?)>',
+    rb"<input\b([^>]*?)>",
     re.IGNORECASE,
 )
 
@@ -42,8 +43,12 @@ def _rewrite_input(match: re.Match) -> bytes:
         return match.group(0)
 
     # swap type
-    attrs = re.sub(rb'type\s*=\s*"password"', b'type="text"', attrs, flags=re.IGNORECASE)
-    attrs = re.sub(rb"type\s*=\s*'password'", b"type='text'", attrs, flags=re.IGNORECASE)
+    attrs = re.sub(
+        rb'type\s*=\s*"password"', b'type="text"', attrs, flags=re.IGNORECASE
+    )
+    attrs = re.sub(
+        rb"type\s*=\s*'password'", b"type='text'", attrs, flags=re.IGNORECASE
+    )
     # swap name
     attrs = re.sub(
         rb'name\s*=\s*"password"',
@@ -61,13 +66,13 @@ def _rewrite_input(match: re.Match) -> bytes:
     # button) — force it to always evaluate to 'text'.
     attrs = re.sub(
         rb'x-bind:type\s*=\s*"[^"]*password[^"]*"',
-        b'x-bind:type="\'text\'"',
+        b"x-bind:type=\"'text'\"",
         attrs,
         flags=re.IGNORECASE,
     )
     attrs = re.sub(
         rb":type\s*=\s*\"[^\"]*password[^\"]*\"",
-        b':type="\'text\'"',
+        b":type=\"'text'\"",
         attrs,
         flags=re.IGNORECASE,
     )
@@ -95,9 +100,11 @@ class PasswordFieldStealthMiddleware:
     """Rename & mask login password field in-flight (request + response)."""
 
     def __init__(self, get_response):
+        """Store the next handler in the middleware chain."""
         self.get_response = get_response
 
     def __call__(self, request):
+        """Un-alias the posted password and mask the field in HTML responses."""
         # Incoming: translate aliased field back to "password" so Django auth
         # continues to work transparently.
         if request.method == "POST" and ALIAS in request.POST:
@@ -120,7 +127,8 @@ class PasswordFieldStealthMiddleware:
         try:
             new_body = _PW_INPUT_RE.sub(_rewrite_input, response.content)
             new_body = _scrub_password_hints(new_body)
-        except Exception:
+        # Fail open: a rewrite bug must never break page rendering.
+        except Exception:  # noqa: BLE001
             return response
         if new_body != response.content:
             response.content = new_body
@@ -158,5 +166,4 @@ def _scrub_password_hints(body: bytes) -> bytes:
     body = re.sub(rb">\s*Password\s*<", b">Senha<", body)
     body = re.sub(rb">\s*Confirm Password\s*<", b">Confirmar Senha<", body)
     # HTML comments (just in case BD scans those)
-    body = re.sub(rb"<!--[^>]*password[^>]*-->", b"<!---->", body, flags=re.IGNORECASE)
-    return body
+    return re.sub(rb"<!--[^>]*password[^>]*-->", b"<!---->", body, flags=re.IGNORECASE)

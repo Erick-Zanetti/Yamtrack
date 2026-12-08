@@ -1,4 +1,5 @@
 """Tests for the SequelSuggestion model."""
+
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError
 from django.test import TestCase
@@ -16,8 +17,11 @@ User = get_user_model()
 
 
 class SequelSuggestionModelTests(TestCase):
+    """Tests for sequel suggestion model."""
+
     def setUp(self):
-        self.user = User.objects.create_user(username="u", password="p")
+        """Create the shared test fixtures."""
+        self.user = User.objects.create_user(username="u", password="p")  # noqa: S106
         self.root_item = Item.objects.create(
             media_id="1",
             source=Sources.MAL.value,
@@ -42,6 +46,7 @@ class SequelSuggestionModelTests(TestCase):
         )
 
     def test_defaults(self):
+        """Test defaults."""
         s = SequelSuggestion.objects.create(
             user=self.user,
             root=self.root,
@@ -55,6 +60,7 @@ class SequelSuggestionModelTests(TestCase):
         self.assertIsNotNone(s.refreshed_at)
 
     def test_unique_per_user_root_target(self):
+        """Test unique per user root target."""
         SequelSuggestion.objects.create(
             user=self.user,
             root=self.root,
@@ -68,6 +74,7 @@ class SequelSuggestionModelTests(TestCase):
             )
 
     def test_multiple_targets_for_same_root_allowed(self):
+        """Test multiple targets for same root allowed."""
         other_target = Item.objects.create(
             media_id="3",
             source=Sources.MAL.value,
@@ -91,6 +98,7 @@ class SequelSuggestionModelTests(TestCase):
         )
 
     def test_cascade_on_user_delete(self):
+        """Test cascade on user delete."""
         SequelSuggestion.objects.create(
             user=self.user,
             root=self.root,
@@ -100,6 +108,7 @@ class SequelSuggestionModelTests(TestCase):
         self.assertEqual(SequelSuggestion.objects.count(), 0)
 
     def test_cascade_on_root_delete(self):
+        """Test cascade on root delete."""
         SequelSuggestion.objects.create(
             user=self.user,
             root=self.root,
@@ -109,6 +118,7 @@ class SequelSuggestionModelTests(TestCase):
         self.assertEqual(SequelSuggestion.objects.count(), 0)
 
     def test_cascade_on_target_delete(self):
+        """Test cascade on target delete."""
         SequelSuggestion.objects.create(
             user=self.user,
             root=self.root,
@@ -118,6 +128,7 @@ class SequelSuggestionModelTests(TestCase):
         self.assertEqual(SequelSuggestion.objects.count(), 0)
 
     def test_ordering_by_refreshed_desc(self):
+        """Test ordering by refreshed desc."""
         other_target = Item.objects.create(
             media_id="3",
             source=Sources.MAL.value,
