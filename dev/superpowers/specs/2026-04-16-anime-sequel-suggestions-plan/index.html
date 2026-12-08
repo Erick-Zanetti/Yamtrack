@@ -1,0 +1,1092 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Yamtrack is a self hosted media tracker for movies, tv shows, anime, manga, video games, books, comics, and board games.">
+      
+      
+        <meta name="author" content="FuzzyGrim">
+      
+      
+        <link rel="canonical" href="https://FuzzyGrim.github.io/Yamtrack/dev/superpowers/specs/2026-04-16-anime-sequel-suggestions-plan/">
+      
+      
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/logo.png">
+      <meta name="generator" content="zensical-0.1.5">
+    
+    
+      
+        <title>Implementation Plan: Anime Sequel Suggestions - Yamtrack Documentation</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../../assets/stylesheets/modern/main.5cb9f1ba.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="Yamtrack Documentation" class="md-header__button md-logo" aria-label="Yamtrack Documentation" data-md-component="logo">
+      
+  <img src="../../../assets/logo.png" alt="Yamtrack Documentation">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Yamtrack Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Implementation Plan: Anime Sequel Suggestions
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun-moon" viewBox="0 0 24 24"><path d="M12 2v2M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715M16 12a4 4 0 0 0-4-4M19 5l-1.256 1.256M20 12h2"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/FuzzyGrim/Yamtrack" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    FuzzyGrim/Yamtrack
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../setup/" class="md-tabs__link">
+        
+  
+  Setup
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../development/" class="md-tabs__link">
+        
+  
+  Development
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../env-variables/" class="md-tabs__link">
+        
+  
+  Environment Variables
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../media-imports/" class="md-tabs__link">
+        
+  
+  Media Imports
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../social-auth/" class="md-tabs__link">
+        
+  
+  Social Auth
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../administration/" class="md-tabs__link">
+        
+  
+  Administration
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Yamtrack Documentation" class="md-nav__button md-logo" aria-label="Yamtrack Documentation" data-md-component="logo">
+      
+  <img src="../../../assets/logo.png" alt="Yamtrack Documentation">
+
+    </a>
+    Yamtrack Documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/FuzzyGrim/Yamtrack" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    FuzzyGrim/Yamtrack
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Setup
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Development
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../env-variables/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Environment Variables
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../media-imports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Media Imports
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../social-auth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Social Auth
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../administration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Administration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+    <a href="https://github.com/FuzzyGrim/Yamtrack/edit/dev/docs/superpowers/specs/2026-04-16-anime-sequel-suggestions-plan.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
+    </a>
+  
+  
+    
+      
+    
+    <a href="https://github.com/FuzzyGrim/Yamtrack/raw/dev/docs/superpowers/specs/2026-04-16-anime-sequel-suggestions-plan.md" title="View source of this page" class="md-content__button md-icon">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5M5 16l-3 3 3 3M9 22l3-3-3-3"/></svg>
+      </span>
+      <span class="md-visually-hidden">View source of this page</span>
+    </a>
+  
+
+
+<h1 id="implementation-plan-anime-sequel-suggestions">Implementation Plan: Anime Sequel Suggestions<a class="headerlink" href="#implementation-plan-anime-sequel-suggestions" title="Permanent link">&para;</a></h1>
+<p>Companion to <code>2026-04-16-anime-sequel-suggestions-design.md</code>. The spec is the source of truth for behavior; this plan is the execution ordering.</p>
+<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
+<p>Implement the anime sequel suggestions feature per the approved design. Anchors verified in the codebase:</p>
+<ul>
+<li><code>src/app/models.py</code>: <code>Sources</code> (L38), <code>MediaTypes</code> (L52), <code>Item</code> (L67), <code>Status</code> (L765), <code>Media</code> (L818), <code>Anime</code> (L1842) with <code>tracker = FieldTracker()</code> (L1845).</li>
+<li><code>src/app/views.py</code>: <code>home()</code> at L41 builds <code>home_sections</code> inside a <code>for status in (IN_PROGRESS, PLANNING)</code> loop (L63-L80); <code>media_save()</code> at L531 shows the Item+Form creation pattern to reuse.</li>
+<li><code>src/app/providers/mal.py</code>: <code>anime()</code> at L93 with <code>cache.set(cache_key, data)</code> (L153); <code>get_related()</code> at L384 currently drops <code>relation_type</code>; <code>get_readable_status()</code> at L240 produces the badge strings ("Airing"/"Finished"/"Upcoming").</li>
+<li><code>src/app/apps.py</code> already imports <code>app.signals</code> in <code>ready()</code> (L12), so new signal handlers only need to live in <code>src/app/signals.py</code>.</li>
+<li><code>src/app/tasks.py</code> already uses <code>@shared_task</code>.</li>
+<li><code>src/app/urls.py</code> is a flat list of <code>path(...)</code> entries.</li>
+<li><code>src/integrations/imports/helpers.py</code> L223-L246 is the canonical example for creating <code>CrontabSchedule</code> + <code>PeriodicTask</code> in a data migration.</li>
+<li>Test conventions: <code>src/app/tests/test_tasks.py</code> (Celery), <code>src/app/tests/views/test_home.py</code> (views + mocked metadata), <code>src/app/tests/models/</code> (models). Mocks target <code>app.providers.services.get_media_metadata</code> or <code>app.providers.mal.anime</code>.</li>
+</ul>
+<hr />
+<h2 id="phase-0-pre-flight-verifications-no-code">Phase 0 — Pre-flight verifications (no code)<a class="headerlink" href="#phase-0-pre-flight-verifications-no-code" title="Permanent link">&para;</a></h2>
+<p>Before Phase 1, confirm:</p>
+<ol>
+<li><strong><code>FieldTracker.previous()</code> availability.</strong> Design references <code>tracker.previous("status")</code>. Confirm against the installed version of <code>django-model-utils</code>. Fallback: <code>tracker.changed().get("status")</code> returns the pre-save value.</li>
+<li><strong>Historical records cascade.</strong> <code>Anime</code> inherits <code>HistoricalRecords</code> via <code>Media</code>. Confirm adding <code>SequelSuggestion</code> with <code>ForeignKey(Anime)</code> does not require <code>excluded_fields</code> changes.</li>
+<li><strong>Celery-beat scheduler.</strong> Verify <code>CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"</code> in settings so a <code>PeriodicTask</code> row actually runs.</li>
+<li><strong>Cache backend in tests.</strong> MAL provider uses <code>django.core.cache.cache.set</code>. Ensure test settings use <code>LocMemCache</code> or that tests clear cache in <code>setUp</code>.</li>
+<li><strong><code>AUTH_USER_MODEL</code>.</strong> Use <code>settings.AUTH_USER_MODEL</code> (string) in FKs, not concrete class.</li>
+<li><strong><code>AppConfig</code> label.</strong> App name is <code>app</code>; no label override needed.</li>
+</ol>
+<hr />
+<h2 id="phase-1-mal-provider-change-smallest-independent-slice">Phase 1 — MAL provider change (smallest independent slice)<a class="headerlink" href="#phase-1-mal-provider-change-smallest-independent-slice" title="Permanent link">&para;</a></h2>
+<p>Goal: expose <code>relation_type</code> in <code>get_related()</code>. Additive; safe to ship alone.</p>
+<h3 id="step-11-test-relation_type-preserved-by-get_related">Step 1.1 — Test: <code>relation_type</code> preserved by <code>get_related()</code><a class="headerlink" href="#step-11-test-relation_type-preserved-by-get_related" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: <code>src/app/tests/providers/test_metadata.py</code>.</li>
+<li>Action: test that <code>mal.get_related([...payload with relation_type "sequel"...], MediaTypes.ANIME.value)</code> includes <code>"relation_type": "sequel"</code>. Test with missing relation_type → key present with <code>None</code>.</li>
+</ul>
+<h3 id="step-12-implementation-preserve-relation_type-in-get_related">Step 1.2 — Implementation: preserve <code>relation_type</code> in <code>get_related()</code><a class="headerlink" href="#step-12-implementation-preserve-relation_type-in-get_related" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: <code>src/app/providers/mal.py</code> (L384-L397).</li>
+<li>Action: add <code>"relation_type": media.get("relation_type")</code> to the dict comprehension.</li>
+</ul>
+<h3 id="step-13-guard-test-anime-metadata-exposes-relation_type">Step 1.3 — Guard test: <code>anime()</code> metadata exposes <code>relation_type</code><a class="headerlink" href="#step-13-guard-test-anime-metadata-exposes-relation_type" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: <code>src/app/tests/providers/test_metadata.py</code>.</li>
+<li>Action: patch <code>services.api_request</code> with a fixture containing a sequel; assert <code>data["related"]["related_anime"][0]["relation_type"] == "sequel"</code>. Clear cache in <code>setUp</code>.</li>
+</ul>
+<p><strong>End of Phase 1:</strong> Tests green, no user-visible change.</p>
+<hr />
+<h2 id="phase-2-core-chain-walking-module-pure-logic">Phase 2 — Core chain-walking module (pure logic)<a class="headerlink" href="#phase-2-core-chain-walking-module-pure-logic" title="Permanent link">&para;</a></h2>
+<p>Goal: <code>app.sequels.walk_sequel_chain</code> against mocked MAL responses. No DB schema yet. Module is unused at end of phase.</p>
+<h3 id="step-21-test-simple-one-hop-chain">Step 2.1 — Test: simple one-hop chain<a class="headerlink" href="#step-21-test-simple-one-hop-chain" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: <code>src/app/tests/test_sequels.py</code> (new).</li>
+<li>Action: user + <code>Item</code> + <code>Anime(status=Completed)</code> for root (MAL id "1"). Mock <code>app.providers.mal.anime</code> for id 2 returns a sequel of nothing; id 1 returns sequel to id 2. Assert <code>walk_sequel_chain(user, root)</code> returns <code>(item, 0, 1, "Finished")</code> and Item was created via <code>get_or_create</code>.</li>
+</ul>
+<h3 id="step-22-test-multi-hop-yields-n-more">Step 2.2 — Test: multi-hop yields <code>+N more</code><a class="headerlink" href="#step-22-test-multi-hop-yields-n-more" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: same.</li>
+<li>Action: root→S2→S3 (neither tracked). Assert <code>additional_count == 1</code>, <code>chain_depth == 1</code>, target=S2.</li>
+</ul>
+<h3 id="step-23-test-dedup-rules-decision-7">Step 2.3 — Test: dedup rules (decision #7)<a class="headerlink" href="#step-23-test-dedup-rules-decision-7" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: same.</li>
+<li>Action: subtests for {not tracked, Planning, Paused} → S2 visible; {In Progress, Completed} → None; Dropped → skip to S3.</li>
+</ul>
+<h3 id="step-24-test-chain-break-walks-through-dropped-decision-9">Step 2.4 — Test: chain-break walks through Dropped (decision #9)<a class="headerlink" href="#step-24-test-chain-break-walks-through-dropped-decision-9" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: same.</li>
+<li>Action: root→S2(Dropped)→S3(untracked)→nothing. Assert target=S3, <code>additional=0</code>, <code>depth=2</code>.</li>
+</ul>
+<h3 id="step-25-test-cycle-defense">Step 2.5 — Test: cycle defense<a class="headerlink" href="#step-25-test-cycle-defense" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: same.</li>
+<li>Action: id 1→2, id 2→1. Assert terminates; returns S2.</li>
+</ul>
+<h3 id="step-26-test-max_depth-respected">Step 2.6 — Test: <code>MAX_DEPTH</code> respected<a class="headerlink" href="#step-26-test-max_depth-respected" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: same.</li>
+<li>Action: infinite forward-only unique chain. Assert <code>mal.anime</code> called ≤ <code>MAX_DEPTH + 1</code> times.</li>
+</ul>
+<h3 id="step-27-test-non-sequel-relations-ignored">Step 2.7 — Test: non-sequel relations ignored<a class="headerlink" href="#step-27-test-non-sequel-relations-ignored" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: same.</li>
+<li>Action: only side_story/prequel/recap relations. Assert returns <code>None</code> and no Item created.</li>
+</ul>
+<h3 id="step-28-implementation-srcappsequelspy">Step 2.8 — Implementation: <code>src/app/sequels.py</code><a class="headerlink" href="#step-28-implementation-srcappsequelspy" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: <code>src/app/sequels.py</code> (new).</li>
+<li>Action: implement constants (<code>SEQUEL_RELATION</code>, <code>CHAIN_STOP_STATUSES</code>, <code>VISIBLE_TRACKED_STATUSES</code>, <code>MAX_DEPTH=10</code>), helper <code>_get_tracked_status(user, media_id)</code> (cast <code>media_id</code> via <code>str(...)</code> — <code>Item.media_id</code> is <code>CharField</code>), and <code>walk_sequel_chain(user, root_anime)</code> per spec §7.2. Returns tuple <code>(item, additional_count, chain_depth, release_status)</code>.</li>
+</ul>
+<h3 id="step-29-test-error-contract">Step 2.9 — Test: error contract<a class="headerlink" href="#step-29-test-error-contract" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: same.</li>
+<li>Action: patch <code>mal.anime</code> to raise; assert the function re-raises (caller is responsible for logging+skipping per spec §8). Document contract in module docstring.</li>
+</ul>
+<p><strong>End of Phase 2:</strong> Module tested but unused.</p>
+<hr />
+<h2 id="phase-3-data-model-migration">Phase 3 — Data model + migration<a class="headerlink" href="#phase-3-data-model-migration" title="Permanent link">&para;</a></h2>
+<h3 id="step-31-test-model-constraints">Step 3.1 — Test: model constraints<a class="headerlink" href="#step-31-test-model-constraints" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: <code>src/app/tests/models/test_sequel_suggestion.py</code> (new).</li>
+<li>Action: unique on <code>(user, root, target)</code>; defaults for <code>additional_count</code>, <code>chain_depth</code>, <code>dismissed_at</code>; cascade on <code>user</code>/<code>root</code>/<code>target</code> delete; ordering <code>-refreshed_at</code>.</li>
+</ul>
+<h3 id="step-32-implementation-add-sequelsuggestion-to-srcappmodelspy">Step 3.2 — Implementation: add <code>SequelSuggestion</code> to <code>src/app/models.py</code><a class="headerlink" href="#step-32-implementation-add-sequelsuggestion-to-srcappmodelspy" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: <code>src/app/models.py</code>.</li>
+<li>Action: class per spec §6. Use <code>settings.AUTH_USER_MODEL</code> and string FK references <code>"Anime"</code>, <code>"Item"</code>.</li>
+</ul>
+<h3 id="step-33-generate-migration">Step 3.3 — Generate migration<a class="headerlink" href="#step-33-generate-migration" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: auto-generated, e.g. <code>src/app/migrations/00XX_sequelsuggestion.py</code> (XX = current max + 1; current max verified at 0060).</li>
+<li>Action: <code>python manage.py makemigrations app</code>. Inspect <code>sqlmigrate</code> on SQLite and Postgres.</li>
+</ul>
+<h3 id="step-34-smoke-django-runs-migrations-before-tests">Step 3.4 — Smoke: Django runs migrations before tests<a class="headerlink" href="#step-34-smoke-django-runs-migrations-before-tests" title="Permanent link">&para;</a></h3>
+<ul>
+<li>No extra test needed; Step 3.1 exercises the schema.</li>
+</ul>
+<p><strong>End of Phase 3:</strong> Table exists.</p>
+<hr />
+<h2 id="phase-4-celery-task-periodic-schedule">Phase 4 — Celery task + periodic schedule<a class="headerlink" href="#phase-4-celery-task-periodic-schedule" title="Permanent link">&para;</a></h2>
+<h3 id="step-41-test-task-creates-rows-for-completed-animes">Step 4.1 — Test: task creates rows for Completed animes<a class="headerlink" href="#step-41-test-task-creates-rows-for-completed-animes" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: <code>src/app/tests/test_sequel_tasks.py</code> (new).</li>
+<li>Action: 3 Completed for user_a, 1 for user_b. Mock <code>walk_sequel_chain</code> to return for 2 of user_a's roots, None for third. Call task with <code>user_a.pk</code>. Assert 2 rows for user_a, 0 for user_b.</li>
+</ul>
+<h3 id="step-42-test-re-run-updates-in-place">Step 4.2 — Test: re-run updates in place<a class="headerlink" href="#step-42-test-re-run-updates-in-place" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: same.</li>
+<li>Action: call task, assert row with <code>additional_count=0</code>. Change mock to <code>additional=2, depth=3, status="Airing"</code>. Re-run. Assert 1 row, fields updated, <code>refreshed_at</code> advanced.</li>
+</ul>
+<h3 id="step-43-test-gc-deletes-stale-rows">Step 4.3 — Test: GC deletes stale rows<a class="headerlink" href="#step-43-test-gc-deletes-stale-rows" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: same.</li>
+<li>Action: seed a row whose root is no longer Completed. Run task. Assert row deleted.</li>
+</ul>
+<h3 id="step-44-test-dismissed_at-survives-refresh">Step 4.4 — Test: <code>dismissed_at</code> survives refresh<a class="headerlink" href="#step-44-test-dismissed_at-survives-refresh" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: same.</li>
+<li>Action: seed row with <code>dismissed_at=now</code>, valid root, target matching mocked walk. Run task. Assert <code>dismissed_at</code> still set (defaults dict must NOT include it).</li>
+</ul>
+<h3 id="step-45-test-chain-walk-exception-loggedskipped">Step 4.5 — Test: chain walk exception logged+skipped<a class="headerlink" href="#step-45-test-chain-walk-exception-loggedskipped" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: same.</li>
+<li>Action: walk raises on first anime, succeeds on second. Assert 1 row created, exception logged.</li>
+</ul>
+<h3 id="step-46-test-refresh_all_sequel_suggestions-fans-out">Step 4.6 — Test: <code>refresh_all_sequel_suggestions</code> fans out<a class="headerlink" href="#step-46-test-refresh_all_sequel_suggestions-fans-out" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: same.</li>
+<li>Action: patch <code>refresh_sequel_suggestions_for_user.delay</code>; assert called once per user.</li>
+</ul>
+<h3 id="step-47-implementation-tasks-in-srcapptaskspy">Step 4.7 — Implementation: tasks in <code>src/app/tasks.py</code><a class="headerlink" href="#step-47-implementation-tasks-in-srcapptaskspy" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: <code>src/app/tasks.py</code>.</li>
+<li>Action: per spec §8. Use <code>select_related("item")</code> on Completed queryset. GC uses accumulated <code>kept_pks</code>. Task names: <code>"Refresh sequel suggestions for user"</code> and <code>"Refresh all sequel suggestions"</code>.</li>
+</ul>
+<h3 id="step-48-test-data-migration-creates-periodictask">Step 4.8 — Test: data migration creates <code>PeriodicTask</code><a class="headerlink" href="#step-48-test-data-migration-creates-periodictask" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: <code>src/app/tests/test_sequel_tasks.py</code>.</li>
+<li>Action: assert <code>PeriodicTask.objects.filter(task="Refresh all sequel suggestions").exists()</code>; crontab hour=4, minute=0, enabled=True.</li>
+</ul>
+<h3 id="step-49-implementation-data-migration">Step 4.9 — Implementation: data migration<a class="headerlink" href="#step-49-implementation-data-migration" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: <code>src/app/migrations/00YY_schedule_sequel_refresh.py</code> (YY = Phase 3 + 1).</li>
+<li>Action: <code>migrations.RunPython</code> with forward creating <code>CrontabSchedule</code> (hour=4, minute=0, UTC) and <code>PeriodicTask</code>, and reverse deleting the <code>PeriodicTask</code> by name. Pattern: copy from <code>src/integrations/imports/helpers.py</code> L223-L246. Check <code>django_celery_beat</code> dep version via <code>pip show django-celery-beat</code> before pinning the migration dependency.</li>
+</ul>
+<p><strong>End of Phase 4:</strong> Rows populate via cron. Still invisible.</p>
+<hr />
+<h2 id="phase-5-signals-for-immediate-invalidation">Phase 5 — Signals for immediate invalidation<a class="headerlink" href="#phase-5-signals-for-immediate-invalidation" title="Permanent link">&para;</a></h2>
+<h3 id="step-51-test-target-enters-hide-status-suggestion-deleted">Step 5.1 — Test: target enters hide-status → suggestion deleted<a class="headerlink" href="#step-51-test-target-enters-hide-status-suggestion-deleted" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: <code>src/app/tests/test_sequel_signals.py</code> (new).</li>
+<li>Action: seed <code>SequelSuggestion(target=item)</code>. Create <code>Anime(item=item, status=IN_PROGRESS)</code>. Assert suggestion deleted. Repeat for COMPLETED and DROPPED.</li>
+</ul>
+<h3 id="step-52-test-target-enters-planning-suggestion-kept">Step 5.2 — Test: target enters Planning → suggestion kept<a class="headerlink" href="#step-52-test-target-enters-planning-suggestion-kept" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: same.</li>
+<li>Action: seed; create <code>Anime(..., status=Planning)</code>. Assert still exists.</li>
+</ul>
+<h3 id="step-53-test-root-leaves-completed-suggestions-rooted-there-deleted">Step 5.3 — Test: root leaves Completed → suggestions rooted there deleted<a class="headerlink" href="#step-53-test-root-leaves-completed-suggestions-rooted-there-deleted" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: same.</li>
+<li>Action: seed <code>Anime(root, status=COMPLETED)</code> + suggestion. Update root to IN_PROGRESS. Assert <code>filter(root=root).exists()</code> false.</li>
+</ul>
+<h3 id="step-54-test-status-unchanged-no-deletions">Step 5.4 — Test: status unchanged → no deletions<a class="headerlink" href="#step-54-test-status-unchanged-no-deletions" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: same.</li>
+<li>Action: save without status change. Assert suggestions intact.</li>
+</ul>
+<h3 id="step-55-test-root-deleted-cascade-no-signal">Step 5.5 — Test: root deleted → cascade (no signal)<a class="headerlink" href="#step-55-test-root-deleted-cascade-no-signal" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: same.</li>
+<li>Confirms cascade path, not the signal.</li>
+</ul>
+<h3 id="step-56-implementation-srcappsignalspy">Step 5.6 — Implementation: <code>src/app/signals.py</code><a class="headerlink" href="#step-56-implementation-srcappsignalspy" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: <code>src/app/signals.py</code>.</li>
+<li>Action: handler per spec §10. Early-exit when <code>"status" not in instance.tracker.changed()</code>. No creation logic here.</li>
+</ul>
+<p><strong>End of Phase 5:</strong> Rows accurate within-request.</p>
+<hr />
+<h2 id="phase-6-plan-dismiss-endpoints">Phase 6 — Plan / Dismiss endpoints<a class="headerlink" href="#phase-6-plan-dismiss-endpoints" title="Permanent link">&para;</a></h2>
+<h3 id="step-61-test-sequel_plan-creates-planning-anime-deletes-suggestion">Step 6.1 — Test: <code>sequel_plan</code> creates Planning Anime + deletes suggestion<a class="headerlink" href="#step-61-test-sequel_plan-creates-planning-anime-deletes-suggestion" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: <code>src/app/tests/test_sequel_views.py</code> (new).</li>
+<li>Action: seed suggestion. POST <code>/sequels/&lt;pk&gt;/plan/</code>. Assert 200/204, <code>Anime.objects.filter(user, item=target, status=Planning).exists()</code>, suggestion deleted, Item not duplicated.</li>
+</ul>
+<h3 id="step-62-test-sequel_plan-returns-htmx-partial">Step 6.2 — Test: <code>sequel_plan</code> returns HTMX partial<a class="headerlink" href="#step-62-test-sequel_plan-returns-htmx-partial" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: same. Pin the exact template used.</li>
+</ul>
+<h3 id="step-63-test-cross-user-404">Step 6.3 — Test: cross-user 404<a class="headerlink" href="#step-63-test-cross-user-404" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: same.</li>
+</ul>
+<h3 id="step-64-test-requires-post">Step 6.4 — Test: requires POST<a class="headerlink" href="#step-64-test-requires-post" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: same. GET → 405.</li>
+</ul>
+<h3 id="step-65-test-sequel_dismiss-sets-dismissed_at">Step 6.5 — Test: <code>sequel_dismiss</code> sets <code>dismissed_at</code><a class="headerlink" href="#step-65-test-sequel_dismiss-sets-dismissed_at" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: same. Row still exists.</li>
+</ul>
+<h3 id="step-66-test-dismiss-cross-user-404">Step 6.6 — Test: dismiss cross-user 404<a class="headerlink" href="#step-66-test-dismiss-cross-user-404" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: same.</li>
+</ul>
+<h3 id="step-67-test-dismiss-requires-post">Step 6.7 — Test: dismiss requires POST<a class="headerlink" href="#step-67-test-dismiss-requires-post" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: same.</li>
+</ul>
+<h3 id="step-68-implementation-sequel_plan-sequel_dismiss-in-srcappviewspy">Step 6.8 — Implementation: <code>sequel_plan</code> + <code>sequel_dismiss</code> in <code>src/app/views.py</code><a class="headerlink" href="#step-68-implementation-sequel_plan-sequel_dismiss-in-srcappviewspy" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: <code>src/app/views.py</code>.</li>
+<li>Action:</li>
+<li><code>get_object_or_404(SequelSuggestion, pk=pk, user=request.user)</code>.</li>
+<li><code>sequel_plan</code>: <strong>recommended</strong> direct <code>Anime.objects.create(item=suggestion.target, user=request.user, status=Status.PLANNING.value)</code> — no user input to validate. Document this choice in a code comment. Then <code>suggestion.delete()</code>.</li>
+<li><code>sequel_dismiss</code>: set <code>dismissed_at = timezone.now()</code>, <code>save(update_fields=["dismissed_at"])</code>.</li>
+<li>Return <code>HttpResponse(status=204)</code> or render a minimal partial.</li>
+<li>Both <code>@require_POST</code>.</li>
+</ul>
+<h3 id="step-69-url-wiring">Step 6.9 — URL wiring<a class="headerlink" href="#step-69-url-wiring" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: <code>src/app/urls.py</code>.</li>
+<li>Action: two <code>path</code> entries per spec §9.3, names <code>sequel_plan</code>, <code>sequel_dismiss</code>.</li>
+</ul>
+<p><strong>End of Phase 6:</strong> Endpoints live and tested.</p>
+<hr />
+<h2 id="phase-7-home-rendering">Phase 7 — Home rendering<a class="headerlink" href="#phase-7-home-rendering" title="Permanent link">&para;</a></h2>
+<h3 id="step-71-test-home-renders-section-with-active-suggestions">Step 7.1 — Test: home renders section with active suggestions<a class="headerlink" href="#step-71-test-home-renders-section-with-active-suggestions" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: <code>src/app/tests/views/test_home.py</code> (extend).</li>
+<li>Action: seed 2 active + 1 dismissed. GET <code>/</code>. Assert heading "Sequels Available" present, both card titles present, dismissed title absent, ordering In Progress → Sequels → Planning.</li>
+</ul>
+<h3 id="step-72-test-home-omits-section-when-no-active-suggestions">Step 7.2 — Test: home omits section when no active suggestions<a class="headerlink" href="#step-72-test-home-omits-section-when-no-active-suggestions" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: same.</li>
+<li>Action: no rows / all dismissed. Assert heading absent.</li>
+</ul>
+<h3 id="step-73-test-limit-ordering">Step 7.3 — Test: limit + ordering<a class="headerlink" href="#step-73-test-limit-ordering" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: same.</li>
+<li>Action: 20 rows staggered <code>refreshed_at</code>. Assert 14 cards in descending <code>refreshed_at</code>.</li>
+</ul>
+<h3 id="step-74-test-card-content">Step 7.4 — Test: card content<a class="headerlink" href="#step-74-test-card-content" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: same.</li>
+<li>Action: row with <code>additional_count=3</code>, <code>release_status="Airing"</code>. Assert "+3 more", "Airing", and URLs for <code>sequel_plan</code>, <code>sequel_dismiss</code>, <code>media_details</code>.</li>
+</ul>
+<h3 id="step-75-implementation-home-view">Step 7.5 — Implementation: home view<a class="headerlink" href="#step-75-implementation-home-view" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: <code>src/app/views.py</code>.</li>
+<li>Action: per spec §9.1 — after In Progress section, insert sequels section (only if non-empty). <code>.select_related("target", "root__item").order_by("-refreshed_at")[:items_limit]</code>. Set <code>is_sequel_section=True</code>.</li>
+</ul>
+<h3 id="step-76-implementation-template-branching">Step 7.6 — Implementation: template branching<a class="headerlink" href="#step-76-implementation-template-branching" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: <code>src/templates/app/components/home_section.html</code>.</li>
+<li>Action: wrap body in <code>{% if section.is_sequel_section %}…{% else %}…{% endif %}</code>.</li>
+</ul>
+<h3 id="step-77-implementation-home_sequel_sectionhtml">Step 7.7 — Implementation: <code>home_sequel_section.html</code><a class="headerlink" href="#step-77-implementation-home_sequel_sectionhtml" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: <code>src/templates/app/components/home_sequel_section.html</code> (new).</li>
+<li>Heading + grid loop including <code>sequel_card.html</code>.</li>
+</ul>
+<h3 id="step-78-implementation-sequel_cardhtml">Step 7.8 — Implementation: <code>sequel_card.html</code><a class="headerlink" href="#step-78-implementation-sequel_cardhtml" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: <code>src/templates/app/components/sequel_card.html</code> (new).</li>
+<li>Target image/title, "Sequel to {{ s.root.item.title }}", release-status badge, conditional <code>+N more</code>, three action buttons:</li>
+<li>View details → <code>{% url 'media_details' source=s.target.source media_type=s.target.media_type media_id=s.target.media_id title=s.target.title|slugify %}</code>.</li>
+<li>Add to Planning → <code>hx-post="{% url 'sequel_plan' s.pk %}"</code> with <code>hx-target</code> on card wrapper.</li>
+<li>Ignore → <code>hx-post="{% url 'sequel_dismiss' s.pk %}"</code>.</li>
+<li>Match CSRF/HTMX pattern used by <code>progress_edit</code> in the existing templates — grep before inventing.</li>
+</ul>
+<h3 id="step-79-optional-removal-partial">Step 7.9 — Optional: removal partial<a class="headerlink" href="#step-79-optional-removal-partial" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Files: <code>src/templates/app/components/sequel_card_removed.html</code>.</li>
+<li>Action: empty/toast partial for swap targets; refactor Phase 6 views to render it if preferred over 204.</li>
+</ul>
+<h3 id="step-710-manual-sanity">Step 7.10 — Manual sanity<a class="headerlink" href="#step-710-manual-sanity" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Run server, create a Completed anime with known sequel (e.g. <em>Aldnoah.Zero</em> MAL id <code>21603</code> → sequel <code>23289</code>), trigger <code>refresh_sequel_suggestions_for_user.delay(request.user.pk)</code> from <code>manage.py shell</code>, reload home, verify card + both actions.</li>
+</ul>
+<p><strong>End of Phase 7:</strong> Feature user-visible.</p>
+<hr />
+<h2 id="phase-8-optional-manual-refresh-endpoint">Phase 8 (optional) — Manual refresh endpoint<a class="headerlink" href="#phase-8-optional-manual-refresh-endpoint" title="Permanent link">&para;</a></h2>
+<p>Deferred. Only if onboarding UX needs it before first daily cron.</p>
+<h3 id="step-81-test-endpoint">Step 8.1 — Test + endpoint<a class="headerlink" href="#step-81-test-endpoint" title="Permanent link">&para;</a></h3>
+<ul>
+<li>POST <code>/sequels/refresh</code> → <code>refresh_sequel_suggestions_for_user.delay(request.user.pk)</code> → 202. <code>@require_POST</code>, authenticated.</li>
+</ul>
+<hr />
+<h2 id="testing-strategy-summary">Testing Strategy Summary<a class="headerlink" href="#testing-strategy-summary" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>File</th>
+<th>Target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit — chain logic</td>
+<td><code>src/app/tests/test_sequels.py</code></td>
+<td>95%+ on <code>app/sequels.py</code></td>
+</tr>
+<tr>
+<td>Unit — model</td>
+<td><code>src/app/tests/models/test_sequel_suggestion.py</code></td>
+<td>constraints/cascade exhaustive</td>
+</tr>
+<tr>
+<td>Integration — tasks</td>
+<td><code>src/app/tests/test_sequel_tasks.py</code></td>
+<td>both tasks + GC + dismiss persistence</td>
+</tr>
+<tr>
+<td>Integration — signals</td>
+<td><code>src/app/tests/test_sequel_signals.py</code></td>
+<td>all three decision rules</td>
+</tr>
+<tr>
+<td>Integration — views</td>
+<td><code>src/app/tests/test_sequel_views.py</code></td>
+<td>cross-user + HTMX shape</td>
+</tr>
+<tr>
+<td>View — home</td>
+<td><code>src/app/tests/views/test_home.py</code> additions</td>
+<td>order, limit, empty</td>
+</tr>
+<tr>
+<td>Provider</td>
+<td><code>src/app/tests/providers/test_metadata.py</code></td>
+<td><code>relation_type</code> passthrough</td>
+</tr>
+</tbody>
+</table>
+<p>All MAL calls mocked at <code>app.providers.mal.anime</code> (not at <code>api_request</code>). Clear <code>django.core.cache.cache</code> in <code>setUp</code> on cache-touching tests.</p>
+<hr />
+<h2 id="risks-open-questions">Risks &amp; Open Questions<a class="headerlink" href="#risks-open-questions" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong><code>FieldTracker.previous()</code> availability</strong> (Phase 5). Confirm before Phase 5. Fallback: <code>tracker.changed().get("status")</code>.</li>
+<li><strong>Form vs direct create in <code>sequel_plan</code></strong> (Phase 6). Recommend direct <code>Anime.objects.create(...)</code> (status hardcoded to Planning, no user input to validate).</li>
+<li><strong><code>chain_depth</code> semantics</strong> (Phase 2). Tests assume <code>visible_depth</code> = depth at which visible target was picked, not full chain length.</li>
+<li><strong><code>target_release_status</code> strings</strong> (Phase 2). <code>mal.get_readable_status</code> yields "Finished"/"Airing"/"Upcoming"/etc. Confirm renderable as-is or map.</li>
+<li><strong>Duplicate MAL lookups</strong> (Phase 2). Visible target may be fetched twice (walk + release_status). Acceptable under 24h cache.</li>
+<li><strong>SQLite vs Postgres migration parity</strong> (Phase 3). Run <code>sqlmigrate</code> on both before merging.</li>
+<li><strong><code>django_celery_beat</code> migration dep</strong> (Phase 4.9). Pin to the version in <code>requirements.txt</code>; do not hardcode <code>0019</code> without confirming.</li>
+<li><strong>MAL <code>relation_type</code> capitalization</strong> (Phase 1). Should be lowercase "sequel"; confirm with fixture.</li>
+<li><strong>Multiple direct sequels</strong> (spec §13). V1 picks first; log debug when <code>len(sequels) &gt; 1</code>.</li>
+<li><strong>Signal + simple_history ordering</strong> (Phase 5). Our handler deletes unrelated rows; should not race, but verify history intact in a signal test.</li>
+<li><strong>User fan-out performance</strong> (Phase 4.7). Sequential enqueue. Fine at current scale; revisit if user count grows.</li>
+<li><strong>CSRF on HTMX POSTs</strong> (Phase 7.8). Replicate the pattern used by <code>progress_edit</code>; don't invent a new one.</li>
+</ol>
+<hr />
+<h2 id="success-criteria">Success Criteria<a class="headerlink" href="#success-criteria" title="Permanent link">&para;</a></h2>
+<ul>
+<li>[ ] Phase 1: <code>mal.get_related</code> preserves <code>relation_type</code>; existing tests still green.</li>
+<li>[ ] Phase 2: <code>walk_sequel_chain</code> passes all unit tests; no user-visible change.</li>
+<li>[ ] Phase 3: migration applies cleanly on SQLite and Postgres; model tests pass.</li>
+<li>[ ] Phase 4: <code>PeriodicTask</code> row exists, enabled, daily 04:00 UTC; tasks update/delete correctly; <code>dismissed_at</code> preserved.</li>
+<li>[ ] Phase 5: signals delete rows on hide-status transitions; Planning transition non-destructive.</li>
+<li>[ ] Phase 6: both endpoints scoped by user, POST-only, 404 cross-user.</li>
+<li>[ ] Phase 7: home renders section between In Progress and Planning; correct cards, actions, order, limit; omits cleanly when empty.</li>
+<li>[ ] 80%+ coverage on new modules.</li>
+</ul>
+<hr />
+<h2 id="file-index-absolute">File Index (absolute)<a class="headerlink" href="#file-index-absolute" title="Permanent link">&para;</a></h2>
+<p><strong>Created:</strong>
+- <code>src/app/sequels.py</code>
+- <code>src/app/migrations/00XX_sequelsuggestion.py</code> (auto)
+- <code>src/app/migrations/00YY_schedule_sequel_refresh.py</code>
+- <code>src/app/tests/test_sequels.py</code>
+- <code>src/app/tests/test_sequel_tasks.py</code>
+- <code>src/app/tests/test_sequel_views.py</code>
+- <code>src/app/tests/test_sequel_signals.py</code>
+- <code>src/app/tests/models/test_sequel_suggestion.py</code>
+- <code>src/templates/app/components/home_sequel_section.html</code>
+- <code>src/templates/app/components/sequel_card.html</code>
+- <code>src/templates/app/components/sequel_card_removed.html</code> (optional)</p>
+<p><strong>Modified:</strong>
+- <code>src/app/providers/mal.py</code>
+- <code>src/app/models.py</code>
+- <code>src/app/tasks.py</code>
+- <code>src/app/signals.py</code>
+- <code>src/app/views.py</code>
+- <code>src/app/urls.py</code>
+- <code>src/templates/app/components/home_section.html</code>
+- <code>src/app/tests/providers/test_metadata.py</code>
+- <code>src/app/tests/views/test_home.py</code></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2022 - 2026 FuzzyGrim
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/FuzzyGrim/Yamtrack" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../../..","features":["content.action.edit","content.action.view","content.code.annotate","content.code.copy","header.autohide","navigation.footer","navigation.indexes","navigation.sections","navigation.tabs","navigation.top","navigation.tracking","search.highlight","search.share","search.suggest","toc.follow","toc.integrate"],"redirect":null,"search":"../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"default":"release","provider":"mike"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      
+      
+    
+  </body>
+</html>
