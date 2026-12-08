@@ -2,6 +2,20 @@
 # from the builder ends up in a site-packages path the runtime Python ignores.
 ARG PYTHON_VERSION=3.15
 ARG ALPINE_VERSION=3.23
+ARG NODE_VERSION=26
+ARG TAILWIND_VERSION=4.3.5
+
+# --- CSS stage: compile Tailwind from the templates actually shipped ---
+# Upstream commits a pre-built main.css; building it here keeps the stylesheet
+# in sync with fork-only template classes (e.g. max-w-[60%] on tag badges).
+FROM node:${NODE_VERSION}-alpine AS css
+ARG TAILWIND_VERSION
+WORKDIR /build
+RUN npm install --no-save --no-audit --no-fund \
+    tailwindcss@${TAILWIND_VERSION} @tailwindcss/cli@${TAILWIND_VERSION}
+COPY src ./src
+RUN npx --no-install tailwindcss --cwd ./src \
+    --input ./static/css/input.css --output ./static/css/main.css --minify
 
 # --- Builder stage: build the virtualenv with uv ---
 FROM ghcr.io/astral-sh/uv:0.13.13-python${PYTHON_VERSION}-alpine${ALPINE_VERSION} AS builder
@@ -54,6 +68,7 @@ COPY --from=builder /yamtrack/.venv /yamtrack/.venv
 
 # Django app
 COPY src ./
+COPY --from=css /build/src/static/css/main.css ./static/css/main.css
 RUN python manage.py collectstatic --noinput
 
 EXPOSE 8000
