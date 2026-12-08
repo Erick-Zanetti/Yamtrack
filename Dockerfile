@@ -1,10 +1,10 @@
 # Both stages must use the same Python version, otherwise the virtualenv copied
 # from the builder ends up in a site-packages path the runtime Python ignores.
-ARG PYTHON_VERSION=3.12
+ARG PYTHON_VERSION=3.15
 ARG ALPINE_VERSION=3.23
 
 # --- Builder stage: build the virtualenv with uv ---
-FROM ghcr.io/astral-sh/uv:python${PYTHON_VERSION}-alpine${ALPINE_VERSION} AS builder
+FROM ghcr.io/astral-sh/uv:0.13.13-python${PYTHON_VERSION}-alpine${ALPINE_VERSION} AS builder
 
 # Disable development dependencies
 ENV UV_NO_DEV=1

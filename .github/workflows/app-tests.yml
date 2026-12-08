@@ -39,7 +39,10 @@ jobs:
     strategy:
       max-parallel: 4
       matrix:
-        python-version: ["3.12"]
+        # 3.12 is what the upstream ghcr.io/fuzzygrim/yamtrack image (used in
+        # production with this fork's code bind-mounted) runs; 3.15 is this
+        # repo's own Dockerfile.
+        python-version: ["3.12", "3.15"]
     steps:
       - name: Check workflow verification result
         if: |
@@ -51,7 +54,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
 
