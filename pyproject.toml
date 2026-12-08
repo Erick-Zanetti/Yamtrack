@@ -33,6 +33,9 @@ dependencies = [
   "django-widget-tweaks~=1.6.0",
   "gunicorn~=27.0.1",
   "icalendar~=7.3.3",
+  # kombu's redis transport imports packaging without declaring it; it used to
+  # arrive transitively via gunicorn<27. Without it celery worker/beat crash.
+  "packaging~=26.4",
   "pillow~=13.0.0",
   "psycopg[binary,pool]~=3.3.10",
   "python-decouple~=3.8",
